@@ -1,0 +1,17 @@
+{
+  "name": "KasirNexa Lite",
+  "short_name": "KasirNexa",
+  "description": "Aplikasi kasir offline modern berbasis HTML, CSS, dan JavaScript dengan logo tab, profile icon, dan watermark Premium Portal 2.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070b16",
+  "theme_color": "#0b1020",
+  "icons": [
+    {
+      "src": "assets/img/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

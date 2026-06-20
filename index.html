@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <title>Kasir Nexa - Aplikasi Kasir Offline By Edy Gunawan</title>
+  <meta name="description" content="Aplikasi kasir modern, futuristik, dan mudah diakses. Cukup buka index.html tanpa server dan tanpa database eksternal.">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/img/logo.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div class="aurora aurora-one"></div>
+  <div class="aurora aurora-two"></div>
+  <div class="aurora aurora-three"></div>
+
+  <section id="loginScreen" class="login-screen">
+    <div class="login-card glass-card">
+      <img class="brand-logo" src="assets/img/logo.svg" alt="Logo Kasir Nexa">
+      <p class="eyebrow">Offline Point of Sale</p>
+      <h1>Kasir Nexa</h1>
+      <p class="muted">Aplikasi kasir modern, futuristik, dan mudah diakses oleh Edy Gunawan.</p>
+      <form id="loginForm" class="login-form">
+        <label for="pinInput">PIN Kasir</label>
+        <div class="pin-box">
+          <input id="pinInput" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Masukkan PIN" maxlength="8" required>
+          <button class="btn ghost" type="button" id="togglePin">Lihat</button>
+        </div>
+        <button class="btn primary full" type="submit">Masuk ke Kasir</button>
+        <p class="hint">PIN demo: <strong>123456</strong></p>
+      </form>
+    </div>
+  </section>
+
+  <main id="appShell" class="app-shell hidden">
+    <aside class="sidebar glass-card">
+      <div class="sidebar-brand">
+        <img class="brand-logo small" src="assets/img/logo.svg" alt="Logo Kasir Nexa">
+        <div>
+          <strong id="sidebarStoreName">KasirNexa</strong>
+          <span>Smart POS</span>
+        </div>
+      </div>
+      <nav class="nav-list" aria-label="Navigasi utama">
+        <button class="nav-item active" data-page="dashboard">Dashboard</button>
+        <button class="nav-item" data-page="kasir">Kasir</button>
+        <button class="nav-item" data-page="produk">Produk</button>
+        <button class="nav-item" data-page="riwayat">Riwayat</button>
+        <button class="nav-item" data-page="pengaturan">Pengaturan</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn danger-outline full" id="logoutBtn">Keluar</button>
+      </div>
+    </aside>
+
+    <section class="content-area">
+      <header class="topbar glass-card">
+        <div>
+          <p class="eyebrow" id="todayLabel">Hari ini</p>
+          <h2 id="pageTitle">Dashboard</h2>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn ghost" id="quickResetBtn" title="Reset data demo">Reset Demo</button>
+          <button class="btn primary" data-page-jump="kasir">Transaksi Baru</button>
+          <div class="profile-chip" title="Profil kasir aktif">
+            <img src="assets/img/profile-icon.svg" alt="Icon profile kasir">
+            <div>
+              <strong>Kasir Aktif</strong>
+              <span>Edy Gunawan</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section id="dashboard" class="page active-page">
+        <div class="metric-grid">
+          <article class="metric-card glass-card">
+            <span>Total Penjualan</span>
+            <strong id="metricRevenue">Rp0</strong>
+            <small>Akumulasi semua transaksi</small>
+          </article>
+          <article class="metric-card glass-card">
+            <span>Transaksi</span>
+            <strong id="metricTransactions">0</strong>
+            <small>Jumlah struk tersimpan</small>
+          </article>
+          <article class="metric-card glass-card">
+            <span>Produk Aktif</span>
+            <strong id="metricProducts">0</strong>
+            <small>Barang tersedia di katalog</small>
+          </article>
+          <article class="metric-card glass-card">
+            <span>Stok Menipis</span>
+            <strong id="metricLowStock">0</strong>
+            <small>Stok 5 item atau kurang</small>
+          </article>
+        </div>
+
+        <div class="two-col">
+          <article class="glass-card panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Analitik</p>
+                <h3>Produk Terlaris</h3>
+              </div>
+            </div>
+            <div id="bestSellerList" class="rank-list empty-state">Belum ada transaksi.</div>
+          </article>
+          <article class="glass-card panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Monitoring</p>
+                <h3>Stok Perlu Diisi</h3>
+              </div>
+            </div>
+            <div id="lowStockList" class="stock-list empty-state">Tidak ada stok menipis.</div>
+          </article>
+        </div>
+      </section>
+
+      <section id="kasir" class="page">
+        <div class="pos-layout">
+          <section class="glass-card panel product-panel">
+            <div class="panel-head stacked-mobile">
+              <div>
+                <p class="eyebrow">Katalog</p>
+                <h3>Pilih Produk</h3>
+              </div>
+              <div class="search-wrap">
+                <input id="productSearch" type="search" placeholder="Cari produk atau kategori...">
+              </div>
+            </div>
+            <div id="categoryChips" class="chips"></div>
+            <div id="productGrid" class="product-grid"></div>
+          </section>
+
+          <aside class="glass-card panel cart-panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Keranjang</p>
+                <h3>Transaksi</h3>
+              </div>
+              <button id="clearCartBtn" class="btn ghost small-btn">Kosongkan</button>
+            </div>
+            <div id="cartItems" class="cart-items empty-state">Keranjang masih kosong.</div>
+            <div class="cart-summary">
+              <label>
+                Diskon Transaksi (%)
+                <input id="globalDiscount" type="number" min="0" max="100" value="0">
+              </label>
+              <label>
+                Metode Bayar
+                <select id="paymentMethod">
+                  <option value="Tunai">Tunai</option>
+                  <option value="QRIS">QRIS</option>
+                  <option value="Kartu Debit/Kredit">Kartu Debit/Kredit</option>
+                  <option value="Transfer">Transfer</option>
+                </select>
+              </label>
+              <label>
+                Uang Diterima
+                <input id="cashReceived" type="number" min="0" placeholder="Contoh: 100000">
+              </label>
+              <div class="summary-row"><span>Subtotal</span><strong id="subtotalText">Rp0</strong></div>
+              <div class="summary-row"><span>Diskon</span><strong id="discountText">Rp0</strong></div>
+              <div class="summary-row"><span>Pajak</span><strong id="taxText">Rp0</strong></div>
+              <div class="summary-row total"><span>Total</span><strong id="totalText">Rp0</strong></div>
+              <div class="summary-row"><span>Kembalian</span><strong id="changeText">Rp0</strong></div>
+              <button id="checkoutBtn" class="btn primary full checkout-btn">Simpan & Cetak Struk</button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="produk" class="page">
+        <div class="two-col product-admin-layout">
+          <article class="glass-card panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Manajemen</p>
+                <h3>Tambah / Edit Produk</h3>
+              </div>
+            </div>
+            <form id="productForm" class="form-grid">
+              <input type="hidden" id="productId">
+              <label>Nama Produk<input id="productName" required placeholder="Contoh: Kopi Susu Neon"></label>
+              <label>Kategori<input id="productCategory" required placeholder="Contoh: Minuman"></label>
+              <label>Harga<input id="productPrice" type="number" min="0" required placeholder="15000"></label>
+              <label>Stok<input id="productStock" type="number" min="0" required placeholder="25"></label>
+              <label>Emoji/Icon<input id="productEmoji" maxlength="4" placeholder="☕"></label>
+              <div class="form-actions">
+                <button class="btn primary" type="submit">Simpan Produk</button>
+                <button class="btn ghost" type="button" id="cancelEditProduct">Batal Edit</button>
+              </div>
+            </form>
+          </article>
+
+          <article class="glass-card panel wide-panel">
+            <div class="panel-head stacked-mobile">
+              <div>
+                <p class="eyebrow">Database Lokal</p>
+                <h3>Daftar Produk</h3>
+              </div>
+              <button id="exportProductsBtn" class="btn ghost">Export Produk CSV</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Produk</th>
+                    <th>Kategori</th>
+                    <th>Harga</th>
+                    <th>Stok</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="productTableBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="riwayat" class="page">
+        <article class="glass-card panel">
+          <div class="panel-head stacked-mobile">
+            <div>
+              <p class="eyebrow">Transaksi</p>
+              <h3>Riwayat Penjualan</h3>
+            </div>
+            <div class="history-actions">
+              <button id="exportSalesBtn" class="btn ghost">Export Transaksi CSV</button>
+              <button id="clearSalesBtn" class="btn danger-outline">Hapus Riwayat</button>
+            </div>
+          </div>
+          <div id="historyList" class="history-list empty-state">Belum ada riwayat transaksi.</div>
+        </article>
+      </section>
+
+      <section id="pengaturan" class="page">
+        <div class="two-col settings-layout">
+          <article class="glass-card panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Toko</p>
+                <h3>Pengaturan Umum</h3>
+              </div>
+            </div>
+            <form id="settingsForm" class="form-grid">
+              <label>Nama Toko<input id="settingStoreName" required></label>
+              <label>Alamat<input id="settingAddress" required></label>
+              <label>Nomor Telepon<input id="settingPhone" required></label>
+              <label>Pajak (%)<input id="settingTax" type="number" min="0" max="30" required></label>
+              <label>PIN Login<input id="settingPin" type="password" minlength="4" maxlength="8" required></label>
+              <button class="btn primary" type="submit">Simpan Pengaturan</button>
+            </form>
+          </article>
+          <article class="glass-card panel">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Akses Cepat</p>
+                <h3>Data Aplikasi</h3>
+              </div>
+            </div>
+            <div class="data-actions">
+              <button id="backupBtn" class="btn ghost full">Download Backup JSON</button>
+              <label class="file-import">
+                Import Backup JSON
+                <input type="file" id="restoreInput" accept="application/json">
+              </label>
+              <button id="resetAllBtn" class="btn danger-outline full">Reset Semua Data</button>
+            </div>
+            <p class="muted small-text">Data disimpan di browser yang sedang digunakan. Bila cache browser dihapus, data aplikasi dapat ikut terhapus. Gunakan backup JSON untuk arsip.</p>
+          </article>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="receiptDialog" class="receipt-dialog">
+    <div class="receipt-actions no-print">
+      <button class="btn ghost" id="closeReceiptBtn">Tutup</button>
+      <button class="btn primary" id="printReceiptBtn">Cetak</button>
+    </div>
+    <article id="receiptArea" class="receipt-paper"></article>
+  </dialog>
+
+  <div class="watermark-badge" aria-label="Watermark aplikasi">© Edy Gunawan</div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
